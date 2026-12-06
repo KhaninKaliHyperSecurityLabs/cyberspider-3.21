@@ -1,0 +1,313 @@
+# ═══════════════════════════════════════════════════════════════════════════
+#  cyberspider — Cargo manifest
+#  Author: khaninkali
+#
+#  Read the section headers before editing. Dependency order is grouped by
+#  purpose, not alphabetically, and the groups are load-bearing: everything
+#  under "media pipeline" is there because a specific corruptor needs it.
+#  Do not let `cargo add` sort this file.
+# ═══════════════════════════════════════════════════════════════════════════
+
+[package]
+name = "cyberspider"
+version = "3.21.2"
+edition = "2021"
+# Pinned because we rely on let-else, async fn in traits, and if-let chains
+# in the walker. Dropping below this loses all three.
+rust-version = "1.75"
+authors = ["Khaninkali"]
+description = "Advanced web spider for security reconnaissance - evergreen edition"
+documentation = "https://docs.rs/cyberspider"
+readme = "README.md"
+license = "MIT"
+keywords = ["security", "scanner", "spider", "recon", "fuzzing"]
+categories = ["command-line-utilities", "web-programming", "development-tools::testing"]
+# Metadata only. `publish = false` is right for a binary that ships a
+# `lib.rs` for its own integration tests but not for crates.io.
+publish = false
+
+[lib]
+name = "cyberspider"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cyberspider"
+path = "src/main.rs"
+
+[[test]]
+name = "transport"
+path = "tests/transport.rs"
+# Integration tests hit a local wiremock, so they must not run in parallel
+# against the same port.
+harness = true
+
+# Makes this crate its own workspace root. Without it, a parent directory
+# with a Cargo.toml silently adopts us and resolver v1 rules come back.
+[workspace]
+resolver = "2"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  FEATURES
+#
+#  Default is deliberately thin. A recon run against a text-only target
+#  should not link a browser, sqlite, or redis.
+# ═══════════════════════════════════════════════════════════════════════════
+
+[features]
+default = ["cli", "media", "fast-crc", "browser"]
+
+# Command surface. Off means lib-only use.
+cli = ["dep:clap", "dep:colored", "dep:crossterm", "dep:dialoguer", "dep:indicatif"]
+
+# The whole media/ tree. Off leaves the spider as a text crawler.
+media = ["dep:image", "dep:mime_guess", "dep:memmap2", "dep:smallvec"]
+
+# crc32fast replaces the hand-rolled table with a SIMD implementation. Only
+# matters on PNG-heavy targets; the portable path stays compiled otherwise.
+fast-crc = ["dep:crc32fast"]
+
+# External Chromium/Chrome CLI backend. No browser library is linked.
+browser = []
+
+# sqlite persistence for run state.
+store = ["dep:sqlx"]
+
+# redis for distributed runs and cross-process dedupe.
+distributed = ["dep:redis"]
+
+# plotting and the reporting dashboard.
+reports = ["dep:plotters"]
+
+# warp-based local result server.
+serve = ["dep:warp"]
+
+# Everything. CI builds this and only this.
+full = ["cli", "media", "fast-crc", "browser", "store", "distributed", "reports", "serve"]
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  RUNTIME AND ERROR HANDLING
+# ═══════════════════════════════════════════════════════════════════════════
+
+[dependencies]
+tokio = { version = "1.35", features = ["full"] }
+anyhow = "1.0"
+thiserror = "1.0"
+async-trait = "0.1"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  HTTP
+#
+#  rustls not native-tls: OpenSSL version skew on the operator's box is a
+#  support burden we do not want, and every target here is TLS 1.2+.
+# ═══════════════════════════════════════════════════════════════════════════
+
+reqwest = { version = "0.11", default-features = false, features = [
+    "json",
+    "cookies",
+    "stream",
+    "multipart",
+    "rustls-tls",
+    "gzip",
+    "brotli",
+] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  SERIALISATION
+#
+#  serde_yaml is retained for legacy rule files only. New config is TOML.
+# ═══════════════════════════════════════════════════════════════════════════
+
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+toml = "0.8"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  PARSING AND TEXT
+# ═══════════════════════════════════════════════════════════════════════════
+
+regex = "1.0"
+url = "2.4"
+urlencoding = "2.1"
+scraper = "0.17"
+html-entities = "0.1"
+futures = "0.3"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  MEDIA PIPELINE
+#
+#  rand needs `small_rng` explicitly — SmallRng is feature-gated and the
+#  corruptor signatures take it directly. Without the feature the whole
+#  media tree fails to compile with a confusing type error.
+#
+#  mime_guess and memmap2 are new: the transport has to set a declared
+#  Content-Type per variant, and large samples must not be read into RAM.
+# ═══════════════════════════════════════════════════════════════════════════
+
+rand = { version = "0.8", features = ["small_rng", "std_rng"] }
+image = { version = "0.24", optional = true, default-features = false, features = [
+    "jpeg",
+    "png",
+    "gif",
+    "webp",
+    "bmp",
+    "tiff",
+] }
+mime_guess = { version = "2.0", optional = true }
+memmap2 = { version = "0.9", optional = true }
+smallvec = { version = "1.11", optional = true, features = ["union"] }
+crc32fast = { version = "1.4", optional = true }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  CLI
+# ═══════════════════════════════════════════════════════════════════════════
+
+clap = { version = "4.0", features = ["derive", "env", "wrap_help", "unicode"], optional = true }
+colored = { version = "2.0", optional = true }
+crossterm = { version = "0.27", optional = true }
+dialoguer = { version = "0.11", optional = true }
+indicatif = { version = "0.17", optional = true }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  STORAGE
+#
+#  sqlx default features pull a postgres driver we never use; trimmed to
+#  sqlite + rustls. `macros` is needed for query! compile-time checking.
+# ═══════════════════════════════════════════════════════════════════════════
+
+sqlx = { version = "0.7", optional = true, default-features = false, features = [
+    "runtime-tokio-rustls",
+    "sqlite",
+    "macros",
+    "migrate",
+    "chrono",
+] }
+redis = { version = "0.23", optional = true, features = ["tokio-comp", "connection-manager"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UTILITY
+#
+#  parking_lot over std::sync: the registry is read on every sample and
+#  std RwLock poisoning turns one corruptor panic into a dead run.
+# ═══════════════════════════════════════════════════════════════════════════
+
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }
+log = "0.4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+env_logger = "0.10"
+dashmap = "5.0"
+parking_lot = "0.12"
+once_cell = "1.0"
+lru = "0.12"
+petgraph = "0.6"
+plotters = { version = "0.3", optional = true, default-features = false, features = ["bitmap_backend", "line_series"] }
+base64 = "0.21"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+sysinfo = "0.30"
+warp = { version = "0.3", features = ["tls"], optional = true }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  DEV DEPENDENCIES
+# ═══════════════════════════════════════════════════════════════════════════
+
+[dev-dependencies]
+# wiremock over mockito: async-native, matches the transport trait.
+wiremock = "0.6"
+tokio-test = "0.4"
+# proptest is the important one. Every corruptor must hold its invariants
+# under arbitrary input, and proptest finds the boundary cases by hand.
+proptest = "1.4"
+insta = { version = "1.34", features = ["json"] }
+criterion = { version = "0.5", features = ["async_tokio"] }
+tempfile = "3.8"
+pretty_assertions = "1.4"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  TARGET-SPECIFIC
+# ═══════════════════════════════════════════════════════════════════════════
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = ["winbase", "wincon", "consoleapi"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# memfd_create for large sample buffers we never want touching the fs.
+memfd = "0.6"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  PROFILES
+#
+#  overflow-checks stays ON in release. The box walkers do offset arithmetic
+#  on attacker-controlled lengths; a silent wrap there produces a variant
+#  that looks fine and indexes the wrong chunk.
+# ═══════════════════════════════════════════════════════════════════════════
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"          # unwind: a corruptor panic must not kill the run
+strip = false
+debug = "line-tables-only" # keeps backtraces readable, ~1% size cost
+overflow-checks = true
+split-debuginfo = "packed"
+incremental = false
+
+[profile.dev]
+opt-level = 0
+debug = 2
+overflow-checks = true
+incremental = true
+
+# Dependency code is slow at opt-level 0 and we never step into it.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.test]
+opt-level = 1
+debug = 1
+overflow-checks = true
+
+[profile.bench]
+inherits = "release"
+debug = true
+lto = false
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  LINTS
+#
+#  Deny what bites in this codebase specifically, warn on the rest. The
+#  arithmetic group is non-negotiable: see the overflow-checks note above.
+# ═══════════════════════════════════════════════════════════════════════════
+
+[lints.rust]
+unsafe_code = "warn"
+unused_must_use = "deny"
+unreachable_pub = "warn"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "deny", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+arithmetic_side_effects = "warn"
+cast_possible_truncation = "allow"  # intentional on length fields
+must_use_candidate = "allow"
+module_name_repetitions = "allow"   # media::report::Report is fine
+missing_errors_doc = "allow"
+# Deny for real: these have caused silent bugs in the walkers.
+indexing_slicing = "warn"
+unwrap_used = "warn"
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  PATCH
+# ═══════════════════════════════════════════════════════════════════════════
+
+# time 0.1 is pulled transitively by chrono's old compat shim; the pre-0.2.23
+# versions fail to build on current rustc.
