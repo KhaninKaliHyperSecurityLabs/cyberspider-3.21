@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=CyberSpider
+GenericName=Web Reconnaissance Spider
+Comment=Authorized web reconnaissance and attack-surface mapping (MITRE TA0043)
+Exec=/usr/share/kali-menu/exec-in-shell "cyberspider --help"
+Icon=cyberspider
+Terminal=true
+StartupNotify=false
+Type=Application
+Categories=Network;Security;kali-web-scanning;kali-reconnaissance;
+Keywords=recon;spider;crawler;web;osint;subdomain;s3;mitre;pentest;security;
+X-Kali-Package=cyberspider

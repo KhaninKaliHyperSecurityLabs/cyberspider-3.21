@@ -1,0 +1,50 @@
+Package: cyberspider
+Version: 3.21.2-1
+Architecture: amd64
+Section: utils
+Priority: optional
+Maintainer: Khaninkali <hypersecurityoffensivelabs2@gmail.com>
+Installed-Size: 36980
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libssl3t64 | libssl3
+Recommends: chromium | chromium-browser | google-chrome-stable
+Suggests: ca-certificates, kali-menu
+Homepage: https://gitlab.com/hypersecurityoffensivelabs2/cyberspider
+Rules-Requires-Root: no
+XB-Kali-Package: cyberspider
+XB-Mitre-Tactics: TA0043 TA0007
+XB-Mitre-Techniques: T1595.002 T1595.003 T1592.002 T1594 T1083
+Description: Offensive-security web reconnaissance spider for authorized assessments
+ CyberSpider is a Rust-based web reconnaissance spider for authorized
+ security testing and attack-surface mapping. It crawls in-scope targets,
+ extracts URLs, discovers subdomains and S3 buckets, inspects media, and
+ exports actionable results in JSON, CSV, and Graphviz DOT formats.
+ .
+ Core capabilities:
+  - Scoped crawling with host/subdomain boundary enforcement
+  - URL extraction from HTML, JavaScript, and CSS assets
+  - Sitemap and robots.txt discovery seeding
+  - External intelligence from Wayback Machine, Common Crawl, and VirusTotal
+  - Passive media inspection: magic bytes, MIME drift, and metadata
+  - Optional headless rendered crawling via external Chromium/Chrome
+  - Security modules for API, form, technology, and vulnerability detection
+  - Distributed, proxy, webhook, plugin, and SQLite persistence modes
+ .
+ Kali/Debian integration:
+  - Binary: /usr/bin/cyberspider
+  - Man page: /usr/share/man/man1/cyberspider.1.gz
+  - Docs: /usr/share/doc/cyberspider/
+  - Example config: /usr/share/doc/cyberspider/examples/cyberspider.toml
+  - Desktop entry: /usr/share/applications/cyberspider.desktop
+  - Kali menu: /usr/share/kali-menu/applications/kali-cyberspider.desktop
+  - Icon: /usr/share/icons/hicolor/scalable/apps/cyberspider.svg
+ .
+ MITRE ATT&CK alignment (authorized assessments only):
+  - TA0043 Reconnaissance / T1595.002 Active Scanning: Vulnerability Scanning
+  - TA0043 Reconnaissance / T1595.003 Active Scanning: Wordlist Scanning
+  - TA0043 Reconnaissance / T1592.002 Gather Victim Host Information: Software
+  - TA0043 Reconnaissance / T1594 Search Victim-Owned Websites
+  - TA0007 Discovery / T1083 File and Directory Discovery
+ .
+ Active campaign modes such as media corruption require explicit written
+ authorization and must only be used against systems you own or have
+ permission to test.

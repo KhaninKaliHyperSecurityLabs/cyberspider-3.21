@@ -1,0 +1,18 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="サイバースパイダー">
+  <title>サイバースパイダー</title>
+  <rect width="256" height="256" fill="#bc002d"/>
+  <circle cx="128" cy="128" r="114" fill="#9c0026"/>
+  <g fill="none" stroke="#fdfbf7" stroke-linejoin="miter">
+    <polygon points="228,128 178,214.6 78,214.6 28,128 78,41.4 178,41.4" stroke-width="9" opacity=".98"/>
+    <polygon points="213,128 170.5,201.61 85.5,201.61 43,128 85.5,54.39 170.5,54.39" stroke-width="7.5" opacity=".92" transform="rotate(6 128 128)"/>
+    <polygon points="200,128 164,190.35 92,190.35 56,128 92,65.65 164,65.65" stroke-width="6.5" opacity=".86" transform="rotate(12 128 128)"/>
+    <polygon points="188,128 158,179.96 98,179.96 68,128 98,76.04 158,76.04" stroke-width="5.5" opacity=".8" transform="rotate(18 128 128)"/>
+    <polygon points="177,128 152.5,170.43 103.5,170.43 79,128 103.5,85.57 152.5,85.57" stroke-width="4.6" opacity=".73" transform="rotate(24 128 128)"/>
+    <polygon points="167,128 147.5,161.77 108.5,161.77 89,128 108.5,94.23 147.5,94.23" stroke-width="3.8" opacity=".66" transform="rotate(30 128 128)"/>
+    <polygon points="158,128 143,153.98 113,153.98 98,128 113,102.02 143,102.02" stroke-width="3" opacity=".58" transform="rotate(36 128 128)"/>
+    <polygon points="150,128 139,147.05 117,147.05 106,128 117,108.95 139,108.95" stroke-width="2.3" opacity=".5" transform="rotate(42 128 128)"/>
+    <polygon points="143,128 135.5,140.99 120.5,140.99 113,128 120.5,115.01 135.5,115.01" stroke-width="1.7" opacity=".42" transform="rotate(48 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="4" fill="#ffffff"/>
+  <text x="128" y="250" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="7" letter-spacing="2.4" fill="#fdfbf7">サイバースパイダー</text>
+</svg>
